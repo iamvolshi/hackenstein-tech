@@ -11,6 +11,7 @@ import { renderConclusion } from '../watson/conclusion.ts';
 import { answerNotes, kidWords } from '../util/sherlock-notes.ts';
 import { investigate, type Investigation } from '../investigate/handoff.ts';
 import type { ModelSource } from './chat.ts';
+import { scrollToBottom } from '../shell/scroll-to-bottom.ts';
 
 /** How long the page waits for Watson's bridge (a cold start on the host takes about 20 s). */
 export const WATSON_WAIT_MS = 60_000;
@@ -248,7 +249,7 @@ export class SherlockWatsonView implements View {
     this.pendingQuestion = null;
     this.renderControls();
     this.renderTranscript();
-    this.transcript?.lastElementChild?.scrollIntoView?.({ block: 'end' });
+    scrollToBottom(this.transcript);
   }
 
   unmount(): void {

@@ -10,6 +10,7 @@ import { engineFocusChannel } from '../shell/engine-focus-channel.ts';
 import { renderVoicePicker, renderBigVoicePicker } from './voice-picker.ts';
 import { offeredVoices, VOICE_LABELS } from './voices.ts';
 import { attachTypewriter } from '../shell/typewriter.ts';
+import { scrollToBottom } from '../shell/scroll-to-bottom.ts';
 import { renderRepoTurn } from './repo-panel.ts';
 import type { RepoSession } from './repo-session.ts';
 
@@ -322,7 +323,7 @@ export class ChatView implements View {
     this.pendingMessage = message;
     input.value = '';
     this.renderTranscript();
-    this.transcript?.lastElementChild?.scrollIntoView?.({ block: 'end' });
+    scrollToBottom(this.transcript);
 
     let result: Awaited<ReturnType<SeamAdapter['chat']>>;
     try {
@@ -364,7 +365,7 @@ export class ChatView implements View {
     input.value = '';
     this.renderControls();
     this.renderTranscript();
-    this.transcript?.lastElementChild?.scrollIntoView?.({ block: 'end' });
+    scrollToBottom(this.transcript);
   }
 
   unmount(): void {

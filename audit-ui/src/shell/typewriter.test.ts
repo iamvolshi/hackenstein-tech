@@ -14,9 +14,18 @@ function key(input: HTMLElement, k: string, init: KeyboardEventInit = {}): void 
 const flush = (): Promise<void> => Promise.resolve().then(() => undefined);
 
 let starts = 0;
+let constructed = 0;
+const gainCalls: number[] = [];
+const freqCalls: number[] = [];
 class FakeNode {
-  gain = { setValueAtTime() {}, exponentialRampToValueAtTime() {} };
-  frequency = { setValueAtTime() {}, exponentialRampToValueAtTime() {} };
+  gain = {
+    setValueAtTime(v: number) { gainCalls.push(v); },
+    exponentialRampToValueAtTime() {},
+  };
+  frequency = {
+    setValueAtTime(v: number) { freqCalls.push(v); },
+    exponentialRampToValueAtTime() {},
+  };
   Q = { setValueAtTime() {} };
   buffer: unknown = null;
   type = '';
@@ -25,6 +34,7 @@ class FakeNode {
   stop() {}
 }
 class FakeContext {
+  constructor() { constructed++; }
   state = 'running';
   currentTime = 0;
   sampleRate = 8000;
@@ -44,13 +54,24 @@ function setup(): HTMLInputElement {
 }
 
 describe('typewriter sound', () => {
-  afterEach(() => { localStorage.clear(); delete w.AudioContext; starts = 0; });
+  afterEach(() => { localStorage.clear(); delete w.AudioContext; starts = 0; constructed = 0; gainCalls.length = 0; freqCalls.length = 0; });
 
   it('does not throw without an AudioContext', async () => {
     expect(w.AudioContext).toBeUndefined();
     const input = setup();
     expect(() => key(input, 'a')).not.toThrow();
     await flush();
+  });
+
+  it('unlocks the context in the key handler, and the strike is audible', async () => {
+    w.AudioContext = FakeContext;
+    const input = setup();
+    key(input, 'a');
+    expect(constructed).toBe(1); // synchronous: the context is running before the strike is scheduled
+    await flush();
+    expect(starts).toBe(2);
+    expect(Math.max(...gainCalls)).toBeGreaterThanOrEqual(0.2); // a whisper is not a typewriter
+    expect(freqCalls.some((f) => f >= 250 && f <= 400)).toBe(true); // the body sits where laptop speakers reach
   });
 
   it('strikes on a character, Enter and Backspace', async () => {

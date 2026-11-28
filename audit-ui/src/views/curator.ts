@@ -3,6 +3,7 @@ import { renderFolder as renderMeterCard } from '../shell/subject-folders.ts';
 import { renderKid } from '../util/kid-display.ts';
 import { answerNotes, kidWords } from '../util/sherlock-notes.ts';
 import { catalog, type CuratorFolder } from '../util/curator.ts';
+import { scrollToBottom } from '../shell/scroll-to-bottom.ts';
 
 /**
  * The Curator page: the tool that files the record into subject folders.
@@ -192,7 +193,7 @@ export class CuratorView {
     }
     if (this.transcript !== out) return;
     pending.replaceWith(renderAnswer(question, r));
-    if (token === this.askToken) out.lastElementChild?.scrollIntoView?.({ block: 'end' });
+    if (token === this.askToken) scrollToBottom(out);
   }
 
   unmount(): void {
