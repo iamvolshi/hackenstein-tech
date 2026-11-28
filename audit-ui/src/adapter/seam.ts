@@ -158,6 +158,21 @@ export interface LessonsInPrompt {
   held: Lesson[];
 }
 
+/** What ELLE did with her open questions on one turn. Present = ELLE ran
+ * her turn, even when every list is empty and no question was reasoned over:
+ * an empty report, not an absence. Absent = a turn recorded before the
+ * connector reported it (the old lighting rules still apply to those). */
+export interface ElleWork {
+  /** Question folders opened this turn (number + the question itself). */
+  opened: Array<{ number: number; question: string }>;
+  /** Question folders closed this turn. */
+  closed: Array<{ number: number; question: string }>;
+  /** Open questions the reasoning pass covered this turn (0 = no reasoner or an empty pile). */
+  reasoned: number;
+  /** Questions the reasoning pass changed, with their new state (null = none named yet). */
+  changed: Array<{ number: number; question: string; state: string | null }>;
+}
+
 /** What each engine did on one chat turn. null means the engine did not act. */
 export interface EngineActivity {
   arche: { reply: string };          // ARCHE talked (always acts)
@@ -165,6 +180,7 @@ export interface EngineActivity {
   elle: Lesson | null;               // ELLE recorded a lesson (as a candidate)
   elle_promoted: Lesson | null;      // ELLE promoted a lesson on this turn (now learned)
   lessons_in_prompt: LessonsInPrompt; // ELLE: what was injected into this prompt
+  elle_work?: ElleWork | null;       // ELLE: her question work on this turn
   katie: UpdateResult[];             // KATIE recorded (empty = did not act)
 }
 

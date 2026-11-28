@@ -21,7 +21,12 @@ export function engineLit(turn: ChatTurn, engine: Engine): boolean {
   const e = turn.engines;
   if (engine === 'KATIE') return e.katie.length > 0; // the seam's rule: empty = did not act
   if (engine === 'ERIE') return e.erie !== null; // found and not_found both: ERIE looked
+  // ELLE ran her turn when the connector reports her question work: the
+  // report is present on every turn, even when every list in it is empty.
+  // Turns recorded before the connector reported it fall back to the old
+  // rules (a lesson injected, held, recorded, or promoted).
   return (
+    (e.elle_work !== undefined && e.elle_work !== null) ||
     e.lessons_in_prompt.injected.length > 0 ||
     e.lessons_in_prompt.held.length > 0 ||
     e.elle !== null ||

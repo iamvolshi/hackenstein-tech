@@ -84,6 +84,34 @@ function eventsOf(t: ChatTurn, entries: Entry[]): Array<Omit<FeedItem, 'id' | 'f
   if (t.engines.elle_promoted) {
     out.push({ engine: 'ELLE', text: `ELLE promoted a lesson: ${rule(t.engines.elle_promoted)}` });
   }
+  // ELLE's question work on this turn: the folders she opened and closed,
+  // the questions her reasoning pass changed, and the pass itself. When
+  // every list is empty she still ran her turn: say so in one line rather
+  // than leaving the engine silent.
+  const work = t.engines.elle_work;
+  if (work !== undefined && work !== null) {
+    const opened = work.opened ?? [];
+    const closed = work.closed ?? [];
+    const changed = work.changed ?? [];
+    for (const q of opened) out.push({ engine: 'ELLE', text: `ELLE opened question ${q.number}: ${q.question}` });
+    for (const q of closed) out.push({ engine: 'ELLE', text: `ELLE closed question ${q.number}: ${q.question}` });
+    for (const q of changed) {
+      out.push({
+        engine: 'ELLE',
+        text: q.state ? `ELLE worked question ${q.number}: now ${q.state}.` : `ELLE worked question ${q.number}.`,
+      });
+    }
+    if (opened.length === 0 && closed.length === 0 && changed.length === 0) {
+      const reasoned = work.reasoned ?? 0;
+      out.push({
+        engine: 'ELLE',
+        text:
+          reasoned > 0
+            ? `ELLE reasoned over ${reasoned} open ${reasoned === 1 ? 'question' : 'questions'}.`
+            : 'ELLE listened: nothing new to learn this turn.',
+      });
+    }
+  }
   return out;
 }
 
