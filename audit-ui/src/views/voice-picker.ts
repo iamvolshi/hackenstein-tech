@@ -24,13 +24,16 @@ function prefersReducedMotion(): boolean {
  * next to the composer (the chat view puts the row to the composer's
  * right; the mini chat stacks it above). No words on the icons: the
  * pictures are the choice, and each carries its name and year for screen
- * readers and as a hover title. The picked voice's live model rides
- * under the icons (`announcement`, null before a voice is picked: then
- * the row is icons only). A radio group made of real buttons:
- * role=radiogroup (aria-label), role=radio buttons with aria-checked.
- * One Tab stop (the picked icon, else the first: a roving tabindex);
- * Enter / Space pick; Left/Right and Up/Down move to the next icon and
- * pick it.
+ * readers and as a hover title. A live voice shows nothing under the
+ * icons: the model id is the connector's plumbing, not the choice, and a
+ * bare id under the pictures reads as a stray label. Only a problem rides
+ * there: loading ("Checking..."), unreachable ("Model unknown") or
+ * unconfigured ("Not configured"). `announcement` is null before a voice
+ * is picked: then the row is icons only. A radio group made of real
+ * buttons: role=radiogroup (aria-label), role=radio buttons with
+ * aria-checked. One Tab stop (the picked icon, else the first: a roving
+ * tabindex); Enter / Space pick; Left/Right and Up/Down move to the next
+ * icon and pick it.
  */
 export function renderVoicePicker(
   voices: readonly Register[],
@@ -69,7 +72,9 @@ export function renderVoicePicker(
     });
     group.appendChild(b);
   });
-  if (announcement !== null) {
+  // A live voice shows nothing under the icons: the model id is plumbing.
+  // Only a problem rides there, in words: checking, unknown, not configured.
+  if (announcement !== null && announcement.state !== 'live') {
     const m = document.createElement('span');
     m.className = 'voice-model';
     m.dataset.state = announcement.state;

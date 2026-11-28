@@ -294,7 +294,8 @@ describe('picking a voice', () => {
     expect(view.dataset.voice).toBe('young-frankenstein');
     const replies = Array.from(container.querySelectorAll<HTMLElement>('.chat-reply'));
     expect(replies.map((r) => r.dataset.voice)).toEqual(['book', 'movie']);
-    expect(container.querySelector('.voice-model')?.textContent).toBe('stub-model-young-frankenstein');
+    // A live voice shows no model id under the icons: the id is plumbing.
+    expect(container.querySelector('.voice-model')).toBeNull();
   });
 
   it('arrow keys move through the icons and pick', async () => {

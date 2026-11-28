@@ -225,7 +225,8 @@
   box-shadow: 0 0 0 1px var(--voice-accent);
 }
 
-/* The picked voice's live model, under the icons. It wears the
+/* A problem with the picked voice, under the icons: checking, unknown,
+   not configured. A live voice shows nothing here. It wears the
    voice's accent; unreachable or unconfigured shows in the error colour. */
 .voice-model {
   flex-basis: 100%;

@@ -1,9 +1,10 @@
 /**
  * The live-model announcement in the picker row: nothing before a voice is
- * picked; after it, the picked voice's model from the status, served_by
- * after a turn (served_by wins); the unconfigured words (Young Frankenstein
- * unpicked); the unreachable words (also with no connector address); the
- * visible change when the voice switches.
+ * picked; after it, a live voice shows no model id under the icons (the id
+ * is the connector's plumbing, not the choice); only a problem rides there:
+ * the unconfigured words (Young Frankenstein unpicked), the unreachable
+ * words (also with no connector address); the visible change when the
+ * voice switches.
  */
 import { describe, it, expect, afterEach } from 'vitest';
 import { announce } from './model-announce.ts';
@@ -150,18 +151,16 @@ describe('ChatView: the model rides in the picker row', () => {
     for (let i = 0; i < 4; i++) await tick();
   };
 
-  it('switching voice changes the model under the icons', async () => {
+  it('a live voice shows no model id under the icons', async () => {
     const live: ModelSource = { status: async () => ({ ok: true, data: STATUS }) };
     await mount(live, async () => new Response('{}', { status: 500 }));
     pick('movie');
-    expect(model()?.textContent).toBe('model-movie-1');
-    expect(model()?.dataset.state).toBe('live');
+    expect(model()).toBeNull();
     pick('book');
-    expect(model()?.textContent).toBe('model-book-1');
-    expect(model()?.dataset.state).toBe('live');
-    // The model sits under the icons, after them.
+    expect(model()).toBeNull();
+    // The row is icons only: the last child is an icon, not a model span.
     const row = slot.querySelector('.voice-picker')!;
-    expect(row.lastElementChild).toBe(model());
+    expect((row.lastElementChild as HTMLElement).className).toBe('voice-icon');
   });
 
   it('Young Frankenstein unconfigured shows "Not configured" in the row', async () => {
@@ -172,17 +171,17 @@ describe('ChatView: the model rides in the picker row', () => {
     expect(model()?.textContent).toBe('Not configured');
   });
 
-  it('a reply\'s served_by replaces the status for that voice only', async () => {
+  it('a reply\'s served_by is sent, but no model id shows under the icons', async () => {
     const live: ModelSource = { status: async () => ({ ok: true, data: STATUS }) };
     const other = { provider: 'prov-other', model: 'model-other' };
     const { bodies } = await mount(live, async () => new Response(JSON.stringify(turn('hi', other)), { status: 200 }));
     pick('book');
     await send('hi');
     expect(bodies).toEqual([{ message: 'hi', persona: 'Frankenstein', register: 'book' }]);
-    expect(model()?.textContent).toBe('model-other');
-    // The other voice still shows its own status.
+    expect(model()).toBeNull();
+    // The other voice still shows nothing: a live voice never shows its id.
     pick('movie');
-    expect(model()?.textContent).toBe('model-movie-1');
+    expect(model()).toBeNull();
   });
 
   it('a failed turn drops the old served_by and re-reads the live map', async () => {
@@ -196,16 +195,16 @@ describe('ChatView: the model rides in the picker row', () => {
       : new Response(JSON.stringify(turn('hi', other)), { status: 200 })));
     pick('movie');
     await send('hi');
-    expect(model()?.textContent).toBe('model-other');
+    expect(model()).toBeNull();
     const before = reads;
     data = { ...STATUS, registers: { ...STATUS.registers, movie: { provider: 'prov-new', model: 'model-new' } } };
     fail = true;
     await send('again');
     expect(reads).toBe(before + 1);
-    expect(model()?.textContent).toBe('model-new');
+    expect(model()).toBeNull();
   });
 
-  it('a switch re-reads the live map, so a config change shows', async () => {
+  it('a switch re-reads the live map', async () => {
     let reads = 0;
     let data: ModelStatus = STATUS;
     const live: ModelSource = { status: async () => { reads++; return { ok: true, data }; } };
@@ -215,7 +214,7 @@ describe('ChatView: the model rides in the picker row', () => {
     pick('book');
     await tick(); await tick();
     expect(reads).toBe(2);
-    expect(model()?.textContent).toBe('model-book-2');
+    expect(model()).toBeNull();
   });
 
   it('an older /models answer that lands late is dropped', async () => {
@@ -235,7 +234,8 @@ describe('ChatView: the model rides in the picker row', () => {
     answers[1]!(late); // read 2, older, lands last: dropped
     await tick();
     pick('book'); // read 4, unanswered: the row keeps read 3's map
-    expect(model()?.textContent).toBe('model-book-1');
+    expect(model()).toBeNull();
+    expect(slot.querySelectorAll('.voice-picker .voice-icon')).toHaveLength(3);
   });
 
   it('before a voice is picked the row is icons only: no model, no model slot', async () => {

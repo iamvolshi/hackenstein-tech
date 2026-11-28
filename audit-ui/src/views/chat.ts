@@ -177,8 +177,9 @@ export class ChatView implements View {
     // A failed re-read keeps the chips; the model at the row's end says the connector is unreachable.
     // A rebuild must not drop keyboard focus: a chip that had it gets it back.
     const hadFocus = slot.contains(document.activeElement);
-    // The picked voice's live model rides at the row's right end; before a
-    // voice is picked the announcement is null and the row is chips only.
+    // A problem with the picked voice rides at the row's right end in
+    // words; a live voice shows nothing there. Before a voice is picked
+    // the announcement is null and the row is icons only.
     const announcement = announce({ register: voice, status: this.status, served: voice ? this.served.get(voice) ?? null : null });
     slot.replaceChildren(
       renderVoicePicker(voices, voice, (v) => this.chooseVoice(v), announcement),
