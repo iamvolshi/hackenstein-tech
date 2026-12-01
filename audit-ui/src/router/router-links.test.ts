@@ -25,6 +25,25 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+describe('live-record wiring', () => {
+  it('the left Curator panel reads the chat (connector) record, not the corpus adapter', async () => {
+    // The corpus adapter's entries hold no folders; the live record's do.
+    // Wired to the corpus adapter, the panel read "No folders yet" over a
+    // record full of folders (live, Dec 1).
+    const folder = makeEntry({ id: 'f-darren', kid: 90, subject: 'curator-folder-darren', authority: 5, case_file: ['t1'] });
+    const turn = makeEntry({ id: 't1', kid: 89, subject: 'turn' });
+    window.history.replaceState({}, '', '/chat');
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    router = new Router(createRecordStub([]), container, undefined, undefined, undefined, createRecordStub([turn, folder]));
+    await tick();
+    await tick();
+    const box = container.querySelector('.left-folders')!;
+    expect(box.textContent).toContain('darren');
+    expect(box.textContent).not.toContain('No folders yet');
+  });
+});
+
 describe('click handling', () => {
   beforeEach(() => start());
 

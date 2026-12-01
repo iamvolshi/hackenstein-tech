@@ -87,7 +87,10 @@ export class Router {
     if (header) this.inspector.mount(header, this.slots.shell);
     // The rail and the list panel it swaps (Chat's list is the directories column).
     // Audit's icon goes to the KTIE page, Research's to the ERIE page, Lessons' to the ELLE page, through this Router (navigate), like a plain link.
-    const left = new RailPanel(adapter, this.slots.rail, this.slots.left, (path) => this.navigate(path), this.repo);
+    // The list panels read the LIVE record (Curator folders, ELLE lessons):
+    // the connector's, not Sherlock's corpus case, which holds no folders
+    // and read "No folders yet" over a record full of them (Dec 1).
+    const left = new RailPanel(this.chatAdapter, this.slots.rail, this.slots.left, (path) => this.navigate(path), this.repo);
     this.leftPanel = left;
     left.mount();
     // First load: the splash story introduces the app. It waits on
@@ -103,8 +106,9 @@ export class Router {
     applyMarkColor(this.slots, this.splash.markColor);
     this.unsubscribeLog = this.chatLog.subscribe(() => this.leftPanel.refresh());
     // Right column: Curator + ELLE telemetry. It subscribes to the log itself.
+    // Its entries read joins feed items to the live record: the connector's.
     this.layout = new ShellLayout(this.slots);
-    this.rightPanel = new TelemetryPanel(adapter, this.chatLog, this.layout, this.repo);
+    this.rightPanel = new TelemetryPanel(this.chatAdapter, this.chatLog, this.layout, this.repo);
 
     this.clickHandler = (event: MouseEvent) => {
       // Only plain left clicks navigate in-app; modified and non-left clicks
@@ -149,10 +153,10 @@ export class Router {
   private prefetch(): void {
     try {
       const reads: Array<Promise<unknown>> = [
-        this.adapter.fetchLessons(),
-        this.adapter.fetchQuestions(),
-        this.adapter.fetchAllEntries(),
-        this.adapter.fetchKidMap(),
+        this.chatAdapter.fetchLessons(),
+        this.chatAdapter.fetchQuestions(),
+        this.chatAdapter.fetchAllEntries(),
+        this.chatAdapter.fetchKidMap(),
       ];
       const corpus = this.adapter.corpus;
       if (corpus) reads.push(corpus.overview(), corpus.nouns(), corpus.graph());
@@ -250,8 +254,11 @@ export class Router {
     // hash, and a trailing slash.
     let path = stripBase(rawPath).split(/[?#]/)[0]!;
     if (path.length > 1 && path.endsWith('/')) path = path.slice(0, -1);
+    // The live record's pages read the connector (chatAdapter): KATIE's
+    // calendar, ELLE's lessons, Curator's folders, entry chains. Sherlock
+    // (adapter) serves the corpus: Research, the corpus tabs, Detective.
     if (path === '/actions') {
-      return new ActionListView(this.adapter);
+      return new ActionListView(this.chatAdapter);
     }
 
     if (path === '/chat') {
@@ -271,23 +278,23 @@ export class Router {
     if (tab) return new CorpusView(this.adapter, tab.id as CorpusTab);
 
     if (path === '/lessons') {
-      return new LessonsView(this.adapter, this.chatLog);
+      return new LessonsView(this.chatAdapter, this.chatLog);
     }
 
     if (path === '/curator') {
-      return new CuratorView(this.adapter);
+      return new CuratorView(this.chatAdapter);
     }
 
     if (path === '/calendar' || path.startsWith('/calendar/')) {
       const target = parseCalendarPath(path);
       if (target === null) return new NotFoundView();
-      return new CalendarView(this.adapter, target === 'default' ? null : target);
+      return new CalendarView(this.chatAdapter, target === 'default' ? null : target);
     }
 
     const recordMatch = path.match(/^\/record\/([^/]+)$/);
     if (recordMatch) {
       try {
-        return new RecordView(this.adapter, decodeURIComponent(recordMatch[1]!));
+        return new RecordView(this.chatAdapter, decodeURIComponent(recordMatch[1]!));
       } catch {
         return new NotFoundView();
       }
@@ -301,7 +308,7 @@ export class Router {
       try {
         const subject = decodeURIComponent(entryMatch[2]!);
         const id = decodeURIComponent(entryMatch[3]!);
-        return new EntryDetailView(this.adapter, kid, subject, id);
+        return new EntryDetailView(this.chatAdapter, kid, subject, id);
       } catch {
         // Malformed percent-encoding (URIError): no such route.
         return new NotFoundView();
