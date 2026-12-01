@@ -80,7 +80,7 @@ describe('TelemetryPanel: the work column', () => {
     expect(items[3]!.textContent).toContain('ELLE recorded a lesson, not learned yet: check the carrier feed');
     expect(items[2]!.textContent).toContain('ELLE held back a lesson that is not learned yet');
     const katie = items[1]!;
-    expect(katie.querySelector('.feed-text')?.textContent).toBe('KTIE recorded 1 entry for this turn.');
+    expect(katie.querySelector('.feed-text')?.textContent).toBe('KATIE recorded 1 entry for this turn.');
     const row = katie.querySelector<HTMLElement>('.katie-entry')!;
     expect(row.dataset.kid).toBe('4');
     expect(row.dataset.subject).toBe(SUBJ);
@@ -100,6 +100,15 @@ describe('TelemetryPanel: the work column', () => {
     expect(slot.querySelector('.feed-item .katie-evidence')?.textContent).toBe('entry not visible');
   });
 
+  it('evidence carried by the turn shows even when the record read lags', async () => {
+    const log = new ChatLog();
+    log.push(turn('m', 1, { katie: [{ kid: 4, subject: SUBJ, entry_id: 'e1', seated: true, evidence: 'Audit UI' }] }));
+    // The record read answers with no entries yet (the read lags the filing).
+    new TelemetryPanel(fake(ok([])), log).mount(slot);
+    await tick();
+    expect(slot.querySelector('.feed-item .katie-evidence')?.textContent).toBe('Audit UI');
+  });
+
   it('two entries on one turn make ONE KATIE item with two rows', async () => {
     const log = new ChatLog();
     log.push(turn('m', 1, { katie: [{ kid: 4, subject: SUBJ, entry_id: 'e1', seated: true }, { kid: 5, subject: 'p.s', entry_id: 'e2', seated: true }] }));
@@ -107,7 +116,7 @@ describe('TelemetryPanel: the work column', () => {
     await tick();
     const katie = slot.querySelectorAll('.feed-item[data-engine="KATIE"]');
     expect(katie).toHaveLength(1);
-    expect(katie[0]!.querySelector('.feed-text')?.textContent).toBe('KTIE recorded 2 entries for this turn.');
+    expect(katie[0]!.querySelector('.feed-text')?.textContent).toBe('KATIE recorded 2 entries for this turn.');
     expect(Array.from(katie[0]!.querySelectorAll<HTMLElement>('.katie-entry')).map((r) => r.dataset.entryId)).toEqual(['e1', 'e2']);
   });
 

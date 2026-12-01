@@ -140,6 +140,8 @@ export interface UpdateResult {
   subject: string;
   entry_id: string;
   seated: boolean;
+  /** The entry's evidence as filed (the connector sends it with the turn). */
+  evidence?: string;
 }
 
 /** The record for one account (mirrors GET /record/{account_id}): entries grouped by subject. */
