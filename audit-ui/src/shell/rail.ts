@@ -5,6 +5,7 @@ import type { RepoSession } from '../views/repo-session.ts';
 import { AuditPanel, LessonsPanel, ResearchPanel } from './rail-panels.ts';
 import { InvestigatePanel } from './investigate-panel.ts';
 import { stripBase } from '../util/base.ts';
+import { playClick } from './click.ts';
 
 /**
  * The icon rail on the far left and the list panel beside it. The rail's
@@ -107,6 +108,8 @@ export class RailPanel implements Panel {
       b.setAttribute('aria-pressed', String(item.key === this.active));
       b.appendChild(icon(item.icon));
       b.addEventListener('click', () => {
+        // The press answers at once: a click you can hear, then the swap.
+        playClick();
         this.show(item.key);
         const page = PAGE[item.key];
         if (this.navigate && !page.here(stripBase(window.location.pathname))) this.navigate(page.path);

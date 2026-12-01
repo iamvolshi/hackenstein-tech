@@ -109,6 +109,47 @@ describe('Router shell', () => {
       expect(container.querySelectorAll('.shell-rail .rail-button')).toHaveLength(6);
     });
   }
+
+  it('a rail press clicks, swaps the panel and takes the center to its page', async () => {
+    const calls: string[] = [];
+    class FakeOscillator {
+      type = '';
+      frequency = { setValueAtTime: () => { calls.push('freq'); } };
+      connect = () => { calls.push('osc-connect'); };
+      start = () => { calls.push('start'); };
+      stop = () => { calls.push('stop'); };
+    }
+    class FakeGain {
+      gain = {
+        setValueAtTime: () => { calls.push('gain-set'); },
+        exponentialRampToValueAtTime: () => { calls.push('gain-ramp'); },
+      };
+      connect = () => { calls.push('gain-connect'); };
+    }
+    class FakeContext {
+      state = 'running';
+      currentTime = 0;
+      destination = {};
+      createOscillator = () => new FakeOscillator();
+      createGain = () => new FakeGain();
+      resume = () => Promise.resolve();
+    }
+    (window as unknown as { AudioContext: unknown }).AudioContext = FakeContext;
+    try {
+      entries = [makeEntry({ id: 'a', subject: 'order-1042.delivery_date' })];
+      start('/chat');
+      await settle();
+      const lessons = container.querySelector<HTMLButtonElement>('.rail-button[data-rail="lessons"]');
+      expect(lessons).not.toBeNull();
+      lessons!.click();
+      await settle();
+      expect(calls).toContain('start');
+      expect(lessons!.getAttribute('aria-pressed')).toBe('true');
+      expect(container.querySelector('.shell-center .elle-view')).not.toBeNull();
+    } finally {
+      delete (window as unknown as { AudioContext?: unknown }).AudioContext;
+    }
+  });
   it('left folders are the Curator folders and update when the chat log grows', async () => {
     entries = [
       makeEntry({ id: 'a', subject: 'order-1042.delivery_date' }),

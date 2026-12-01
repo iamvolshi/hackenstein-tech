@@ -13,6 +13,7 @@ import { attachTypewriter } from '../shell/typewriter.ts';
 import { scrollToBottom } from '../shell/scroll-to-bottom.ts';
 import { renderRepoTurn } from './repo-panel.ts';
 import type { RepoSession } from './repo-session.ts';
+import { loadingLine } from '../shell/spinner.ts';
 
 /** The locked composer's placeholder before a voice is picked. */
 export const AWAITING_MASK = 'INPUT // AWAITING_MASK';
@@ -172,7 +173,7 @@ export class ChatView implements View {
       // waking the connector, so a cold load never looks like a dead chat.
       if (this.status.state === 'error') slot.replaceChildren(el('p', 'error-state', this.status.error));
       else if (this.status.state === 'ok') slot.replaceChildren(el('p', 'error-state', 'The connector reports no voices.'));
-      else slot.replaceChildren(el('p', 'picker-loading', 'Waking the connector…'));
+      else slot.replaceChildren(loadingLine('Waking the connector…', 'picker-loading'));
       return;
     }
     // A failed re-read keeps the chips; the model at the row's end says the connector is unreachable.

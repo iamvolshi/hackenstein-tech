@@ -444,6 +444,28 @@ button:disabled {
   border-style: dotted;
 }
 
+/* The waiting ring beside a loading line's words: motion while a read is
+   in flight, still for a person who asked for less motion. */
+.spinner {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  margin-right: var(--s2);
+  border: 2px solid var(--line-strong);
+  border-top-color: var(--text);
+  border-radius: 50%;
+  vertical-align: -2px;
+  animation: spinner-turn 0.8s linear infinite;
+}
+
+@keyframes spinner-turn {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation: none; }
+}
+
 .error-state {
   border: 1px solid var(--error);
   border-left-width: 4px;

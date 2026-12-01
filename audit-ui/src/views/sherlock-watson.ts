@@ -12,6 +12,7 @@ import { answerNotes, kidWords } from '../util/sherlock-notes.ts';
 import { investigate, type Investigation } from '../investigate/handoff.ts';
 import type { ModelSource } from './chat.ts';
 import { scrollToBottom } from '../shell/scroll-to-bottom.ts';
+import { loadingLine } from '../shell/spinner.ts';
 
 /** How long the page waits for Watson's bridge (a cold start on the host takes about 20 s). */
 export const WATSON_WAIT_MS = 60_000;
@@ -196,7 +197,7 @@ export class SherlockWatsonView implements View {
       if (this.voices.length === 0) {
         // Loading says it is waking the connector, so a cold load never
         // looks like a dead page; an error says so in words.
-        this.pickerSlot.replaceChildren(...(this.voicesError ? [el('p', 'error-state', this.voicesError)] : [el('p', 'picker-loading', 'Waking the connector…')]));
+        this.pickerSlot.replaceChildren(...(this.voicesError ? [el('p', 'error-state', this.voicesError)] : [loadingLine('Waking the connector…', 'picker-loading')]));
       } else {
         this.pickerSlot.replaceChildren(renderVoicePicker(this.voices, voice, (v) => { this.log.setVoice(v); this.renderControls(); }, null));
       }

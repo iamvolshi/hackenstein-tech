@@ -1,6 +1,7 @@
 import type { AdapterResult, Lesson, Question, QuestionsResult, SeamAdapter } from '../adapter/seam.ts';
 import { renderKid } from '../util/kid-display.ts';
 import type { ChatLog } from './chat-log.ts';
+import { loadingLine } from '../shell/spinner.ts';
 
 /**
  * The ELLE page (Lessons): what she is working on.
@@ -224,11 +225,12 @@ export class LessonsView {
     const read = this.read;
     if (read === null || !read.ok) {
       const words = read === null ? 'Reading the lessons...' : read.error;
-      const cls = read === null ? 'prompt-state' : 'error-state';
       files.label.textContent = 'case files';
       grey.label.textContent = 'grey box';
       answered.label.textContent = 'answered';
-      for (const b of [files, grey, answered]) b.body.replaceChildren(el('p', cls, words));
+      for (const b of [files, grey, answered]) {
+        b.body.replaceChildren(read === null ? loadingLine(words) : el('p', 'error-state', words));
+      }
       return;
     }
 

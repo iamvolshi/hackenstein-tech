@@ -2,6 +2,7 @@ import type { AdapterResult, SeamAdapter } from '../adapter/seam.ts';
 import type { CorpusNouns, CorpusOverview } from '../adapter/sherlock-types.ts';
 import { renderKid } from '../util/kid-display.ts';
 import { MAX_NODES, pick, renderGraphSvg } from './corpus-graph.ts';
+import { loadingLine } from '../shell/spinner.ts';
 
 /**
  * The corpus views inside Research: the overview, the noun list and the graph
@@ -129,7 +130,7 @@ export class CorpusView {
     const body = el('div', 'view-body corpus-body');
     body.dataset.view = 'Research';
     body.dataset.corpus = this.tab;
-    body.appendChild(el('p', 'prompt-state', 'Reading the corpus...'));
+    body.appendChild(loadingLine('Reading the corpus...'));
     page.append(head, body);
     container.replaceChildren(page);
     void this.load(body);

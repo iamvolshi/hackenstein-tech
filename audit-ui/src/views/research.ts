@@ -5,6 +5,7 @@ import { answerNotes, kidText } from '../util/sherlock-notes.ts';
 import { viewerTimeZone } from '../util/timezone.ts';
 import { WatsonCaller } from '../watson/conclusion.ts';
 import { createWatsonBridge, type WatsonBridge } from '../watson/bridge.ts';
+import { loadingLine } from '../shell/spinner.ts';
 
 /**
  * The ERIE page (Research): what ERIE gets and what she injects.
@@ -183,7 +184,7 @@ export class ResearchView {
     const label = this.poolLabel;
     if (!out || !label) return;
     const token = ++this.token;
-    if (out.childElementCount === 0) out.appendChild(el('p', 'prompt-state', 'Reading the record...'));
+    if (out.childElementCount === 0) out.appendChild(loadingLine('Reading the record...'));
     const [live, all] = await Promise.all([this.adapter.fetchBeliefPool(Date.now()), this.adapter.fetchAllEntries()]);
     if (token !== this.token || this.pool !== out) return;
     if (!live.ok) return void out.replaceChildren(el('p', 'error-state', live.error));

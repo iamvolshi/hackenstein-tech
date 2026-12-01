@@ -4,6 +4,7 @@ import { compareKStart } from '../util/interval.ts';
 import { compareNatural } from '../util/natural.ts';
 import { groupOf, renderLesson } from './subject-folders.ts';
 import { isWorkspace } from '../util/curator.ts';
+import { loadingLine } from './spinner.ts';
 
 /**
  * The list panels the rail swaps in besides Chat (the left column, see
@@ -51,7 +52,7 @@ export class AuditPanel implements Panel {
     const records = el('section', 'list-section');
     records.appendChild(el('h2', '', 'Records'));
     this.body = el('div', 'audit-records');
-    this.body.appendChild(el('p', 'prompt-state', 'Reading the record...'));
+    this.body.appendChild(loadingLine('Reading the record...'));
     records.appendChild(this.body);
     slot.replaceChildren(views, records);
     this.refresh();
@@ -159,7 +160,7 @@ export class LessonsPanel implements Panel {
     const box = el('section', 'list-section');
     box.appendChild(el('h2', '', 'Lessons'));
     this.body = el('div', 'lessons-list');
-    this.body.appendChild(el('p', 'prompt-state', 'Reading the lessons...'));
+    this.body.appendChild(loadingLine('Reading the lessons...'));
     box.appendChild(this.body);
     slot.replaceChildren(box);
     this.refresh();

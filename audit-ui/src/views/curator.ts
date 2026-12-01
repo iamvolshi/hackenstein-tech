@@ -4,6 +4,7 @@ import { renderKid } from '../util/kid-display.ts';
 import { answerNotes, kidWords } from '../util/sherlock-notes.ts';
 import { catalog, type CuratorFolder } from '../util/curator.ts';
 import { scrollToBottom } from '../shell/scroll-to-bottom.ts';
+import { loadingLine } from '../shell/spinner.ts';
 
 /**
  * The Curator page: the tool that files the record into subject folders.
@@ -116,7 +117,7 @@ export class CuratorView {
     const box = el('section', 'curator-box curator-catalog');
     this.label = el('p', 'curator-label', 'folders');
     this.folders = el('div', 'curator-box-body');
-    this.folders.appendChild(el('p', 'prompt-state', 'Reading the record...'));
+    this.folders.appendChild(loadingLine('Reading the record...'));
     box.append(this.label, this.folders);
 
     const chat = el('section', 'curator-box curator-chat');
@@ -183,7 +184,7 @@ export class CuratorView {
     const out = this.transcript;
     if (!out) return;
     const token = ++this.askToken;
-    const pending = el('p', 'prompt-state', 'Asking the catalog...');
+    const pending = loadingLine('Asking the catalog...');
     out.appendChild(pending);
     let r: AdapterResult<CuratorAnswer>;
     try {
