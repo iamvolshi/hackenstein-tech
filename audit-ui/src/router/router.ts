@@ -136,6 +136,30 @@ export class Router {
 
     // Mount the initial view based on the current URL
     this.resolve(window.location.pathname);
+    this.prefetch();
+  }
+
+  /**
+   * As soon as the first page is up, read the other pages' data in the
+   * background: the splash covers the wait, and the reads land in the
+   * adapter cache, so the first tap on ELLE, Audit, Research or Curator
+   * opens on data instead of a spinner. Failures are swallowed: the
+   * page that needs the data asks again and shows its own words.
+   */
+  private prefetch(): void {
+    try {
+      const reads: Array<Promise<unknown>> = [
+        this.adapter.fetchLessons(),
+        this.adapter.fetchQuestions(),
+        this.adapter.fetchAllEntries(),
+        this.adapter.fetchKidMap(),
+      ];
+      const corpus = this.adapter.corpus;
+      if (corpus) reads.push(corpus.overview(), corpus.nouns(), corpus.graph());
+      for (const r of reads) void r.catch(() => {});
+    } catch {
+      // Prefetch is garnish: a double without the reads must not break boot.
+    }
   }
 
   navigate(path: string): void {

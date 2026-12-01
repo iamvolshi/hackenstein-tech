@@ -52,6 +52,36 @@ export function createLiveAdapter(baseUrl: string, fetchImpl?: FetchLike): SeamA
   const base = baseUrl.trim().replace(/\/+$/, '');
   const doFetch: FetchLike = fetchImpl ?? ((url, init) => fetch(url, init));
 
+  // The read cache: page loads ask for the same reads again and again
+  // (lessons, questions, entries), and a cold connector makes each one
+  // slow. Reads are held for a short while and shared while in flight,
+  // so moving between pages is instant. A chat turn can change the
+  // record, the lessons and the questions, so it clears the cache.
+  // Failures are never held: the next ask tries again.
+  const CACHE_TTL_MS = 30_000;
+  const held = new Map<string, { at: number; value: AdapterResult<unknown> }>();
+  const flying = new Map<string, Promise<AdapterResult<unknown>>>();
+
+  function cached<T>(key: string, load: () => Promise<AdapterResult<T>>): Promise<AdapterResult<T>> {
+    const hit = held.get(key);
+    if (hit && Date.now() - hit.at < CACHE_TTL_MS) return Promise.resolve(hit.value as AdapterResult<T>);
+    const shared = flying.get(key);
+    if (shared) return shared as Promise<AdapterResult<T>>;
+    const p = load().then(
+      (r) => {
+        flying.delete(key);
+        if (r.ok) held.set(key, { at: Date.now(), value: r });
+        return r;
+      },
+      (e: unknown) => {
+        flying.delete(key);
+        throw e;
+      },
+    );
+    flying.set(key, p);
+    return p;
+  }
+
   async function call<T>(path: string, init?: RequestInit): Promise<AdapterResult<T>> {
     if (base === '') return NOT_WIRED;
     try {
@@ -88,20 +118,23 @@ export function createLiveAdapter(baseUrl: string, fetchImpl?: FetchLike): SeamA
   }
 
   return {
-    fetchAllEntries: (): Promise<AdapterResult<Entry[]>> => entries('/entries'),
+    fetchAllEntries: (): Promise<AdapterResult<Entry[]>> => cached('entries', () => entries('/entries')),
     fetchBeliefPool: (momentMs: number): Promise<AdapterResult<Entry[]>> => {
       if (base === '') return Promise.resolve(NOT_WIRED);
       if (!Number.isFinite(momentMs)) {
         return Promise.resolve({ ok: false, error: 'Live adapter: the belief-pool moment is not a number' });
       }
-      return entries(`/belief-pool?at=${Math.floor(momentMs)}`);
+      const at = Math.floor(momentMs);
+      return cached(`belief-pool:${at}`, () => entries(`/belief-pool?at=${at}`));
     },
     fetchChain: (kid: number, subject: string): Promise<AdapterResult<Entry[]>> =>
-      entries(`/chain?kid=${encodeURIComponent(String(kid))}&subject=${encodeURIComponent(subject)}`),
-    fetchKidMap: async (): Promise<AdapterResult<KidMap>> => {
-      const r = await call<unknown>('/kidmap');
-      return r.ok ? asKidMap(r.data, '/kidmap') : r;
-    },
+      cached(`chain:${kid}:${subject}`, () =>
+        entries(`/chain?kid=${encodeURIComponent(String(kid))}&subject=${encodeURIComponent(subject)}`)),
+    fetchKidMap: (): Promise<AdapterResult<KidMap>> =>
+      cached('kidmap', async () => {
+        const r = await call<unknown>('/kidmap');
+        return r.ok ? asKidMap(r.data, '/kidmap') : r;
+      }),
     update: (req: UpdateRequest): Promise<AdapterResult<UpdateResult>> => {
       void req;
       return outside('update');
@@ -112,13 +145,16 @@ export function createLiveAdapter(baseUrl: string, fetchImpl?: FetchLike): SeamA
     chat: async (message: string, options?: ChatOptions): Promise<AdapterResult<ChatTurn>> => {
       const r = await call<unknown>('/chat', post(chatBody(message, options)));
       if (!r.ok) return r;
+      // A turn writes to the record and can move lessons and questions:
+      // held reads no longer describe the world.
+      held.clear();
       return isChatTurn(r.data)
         ? { ok: true, data: r.data }
         : { ok: false, error: 'Connector reply to /chat is not a ChatTurn (see docs/assembly-parts.md)' };
     },
-    fetchLessons: (): Promise<AdapterResult<Lesson[]>> => call('/lessons'),
-    fetchQuestions: (): Promise<AdapterResult<QuestionsResult>> => call('/questions'),
+    fetchLessons: (): Promise<AdapterResult<Lesson[]>> => cached('lessons', () => call('/lessons')),
+    fetchQuestions: (): Promise<AdapterResult<QuestionsResult>> => cached('questions', () => call('/questions')),
     fetchRecord: (accountId: string): Promise<AdapterResult<RecordResult>> =>
-      call(`/record/${encodeURIComponent(accountId)}`),
+      cached(`record:${accountId}`, () => call(`/record/${encodeURIComponent(accountId)}`)),
   };
 }

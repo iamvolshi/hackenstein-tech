@@ -86,14 +86,40 @@ export function createSherlockClient(baseUrl: string, caseId = '', fetchImpl?: F
     return guard(r.data) ? { ok: true, data: r.data } : { ok: false, error: `Sherlock reply to ${what} is not the contract shape` };
   }
 
+  // The corpus reads are held briefly, like the connector reads: the
+  // corpus does not change while a person looks at it, and re-asking
+  // a cold Sherlock is the slow path. Failures are never held.
+  const held = new Map<string, { at: number; value: AdapterResult<unknown> }>();
+  const flying = new Map<string, Promise<AdapterResult<unknown>>>();
+
+  function cached<T>(key: string, load: () => Promise<AdapterResult<T>>): Promise<AdapterResult<T>> {
+    const hit = held.get(key);
+    if (hit && Date.now() - hit.at < 30_000) return Promise.resolve(hit.value as AdapterResult<T>);
+    const shared = flying.get(key);
+    if (shared) return shared as Promise<AdapterResult<T>>;
+    const p = load().then(
+      (r) => {
+        flying.delete(key);
+        if (r.ok) held.set(key, { at: Date.now(), value: r });
+        return r;
+      },
+      (e: unknown) => {
+        flying.delete(key);
+        throw e;
+      },
+    );
+    flying.set(key, p);
+    return p;
+  }
+
   return {
     get: (route) => inCase(route),
     post: (route, body) =>
       inCase(route, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
     corpus: {
-      overview: () => checked('overview', isOverview, 'overview'),
-      nouns: () => checked('nouns', isNouns, 'nouns'),
-      graph: () => checked('graph', isGraph, 'graph'),
+      overview: () => cached('overview', () => checked('overview', isOverview, 'overview')),
+      nouns: () => cached('nouns', () => checked('nouns', isNouns, 'nouns')),
+      graph: () => cached('graph', () => checked('graph', isGraph, 'graph')),
     },
   };
 }
