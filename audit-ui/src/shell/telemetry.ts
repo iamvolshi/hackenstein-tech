@@ -2,12 +2,14 @@ import type { Entry, SeamAdapter } from '../adapter/seam.ts';
 import type { ChatLog } from '../views/chat-log.ts';
 import type { RepoSession } from '../views/repo-session.ts';
 import { progressWords } from '../views/repo-panel.ts';
+import { renderRepoFiles } from '../views/repo-files.ts';
 import type { Panel } from './panel.ts';
 import { engineItems, feedItems, type FeedItem } from './activity-feed.ts';
 import { provenanceChannel, type ProvenanceTarget } from './provenance-channel.ts';
 import { engineFocusChannel, type EngineFocus } from './engine-focus-channel.ts';
 import { BOX_LABEL } from '../views/engine-boxes.ts';
 import type { ShellLayout } from './layout.ts';
+import { spinnerEl } from './spinner.ts';
 
 function el(tag: string, className: string, text?: string): HTMLElement {
   const e = document.createElement(tag);
@@ -289,22 +291,34 @@ export class TelemetryPanel implements Panel {
     const repo = this.repo;
     if (!repo) return null;
     if (repo.attaching) {
-      const p = el('p', 'repo-progress', 'Sending the repo to Sherlock.');
+      const p = el('p', 'repo-progress');
+      p.append(spinnerEl(), document.createTextNode('Sending the repo to Sherlock.'));
       p.setAttribute('role', 'status');
       return p;
     }
     const s = repo.status;
     if (!s || s.state === 'detached' || progressWords(s) === '') return null;
-    const p = el('p', 'repo-progress', progressWords(s));
+    const p = el('p', 'repo-progress');
+    if (s.state === 'queued' || s.state === 'fetching' || s.state === 'indexing') p.appendChild(spinnerEl());
+    p.appendChild(document.createTextNode(progressWords(s)));
     p.dataset.state = s.state;
     p.setAttribute('role', 'status');
     return p;
+  }
+
+  /** Every file the scan identified, under its line: type and fate each. */
+  private repoFiles(): HTMLElement | null {
+    const s = this.repo?.status;
+    if (!s || s.state === 'detached') return null;
+    return renderRepoFiles(s.files);
   }
 
   /** The general feed, oldest first. */
   private renderGeneral(root: HTMLElement): void {
     const repo = this.repoLine();
     if (repo) root.appendChild(repo);
+    const files = this.repoFiles();
+    if (files) root.appendChild(files);
     const items = feedItems(this.log.turns(), this.entries);
     if (items.length === 0 && this.readError === null && this.loaded) {
       const empty = el('p', 'empty-state', 'Nothing has happened yet. Each step the engines take shows up here.');

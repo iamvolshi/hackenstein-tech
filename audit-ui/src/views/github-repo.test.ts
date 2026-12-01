@@ -80,6 +80,30 @@ describe('github client', () => {
     expect(mintToken()).not.toBe(mintToken());
   });
 
+  it('reads the per-file fates from status, and tolerates their absence', async () => {
+    const withFiles = sherlock({
+      '/api/github/status': () => json(200, statusBody({
+        files: [
+          { path: 'README.md', fate: 'read', reason: null, passages: 4 },
+          { path: 'budget/grant.pdf', fate: 'skipped', reason: 'binary' },
+          { path: 'broken', fate: 'vanished' },
+          'not-a-file',
+        ],
+      })),
+    });
+    const r = await createGithubClient(BASE, withFiles.fetch, memoryStorage()).status();
+    expect(r.ok).toBe(true);
+    if (r.ok && r.data) {
+      expect(r.data.files).toEqual([
+        { path: 'README.md', fate: 'read', reason: null, passages: 4 },
+        { path: 'budget/grant.pdf', fate: 'skipped', reason: 'binary' },
+      ]);
+    }
+    const bare = sherlock({ '/api/github/status': () => json(200, statusBody()) });
+    const r2 = await createGithubClient(BASE, bare.fetch, memoryStorage()).status();
+    expect(r2.ok && r2.data?.files).toEqual([]);
+  });
+
   it('never sends another browser\'s token', async () => {
     const s = sherlock({ '/api/github/status': () => json(200, statusBody()) });
     const a = memoryStorage();

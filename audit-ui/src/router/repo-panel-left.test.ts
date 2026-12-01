@@ -26,7 +26,7 @@ function start(path: string): void {
 function attached(): void {
   repo.status = {
     state: 'ready', repo: 'octo/hello', branch: 'main', folder: '', files_listed: 12, files_ingested: 10,
-    files_skipped: 2, passages: 31, truncated: false, error: null,
+    files_skipped: 2, passages: 31, truncated: false, error: null, files: [],
   } as RepoSession['status'];
   (repo as unknown as { emit(): void }).emit();
 }

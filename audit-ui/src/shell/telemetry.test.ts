@@ -167,7 +167,7 @@ describe('TelemetryPanel: the repo scan in the right column', () => {
   function readyStatus(over: Partial<RepoStatus> = {}): RepoStatus {
     return {
       state: 'ready', repo: 'octo/hello', branch: 'main', folder: '', files_listed: 12, files_ingested: 10,
-      files_skipped: 2, passages: 31, truncated: false, error: null, ...over,
+      files_skipped: 2, passages: 31, truncated: false, error: null, files: [], ...over,
     };
   }
 
@@ -216,6 +216,53 @@ describe('TelemetryPanel: the repo scan in the right column', () => {
     emit(repo);
     await tick();
     expect(slot.querySelector('.repo-progress')?.textContent).toMatch(/^Ready: octo\/hello/);
+  });
+
+  it('names every file the scan identified, with its type and fate', async () => {
+    const repo = session();
+    repo.status = readyStatus({
+      files: [
+        { path: 'README.md', fate: 'read', reason: null, passages: 4 },
+        { path: 'budget/grant.pdf', fate: 'skipped', reason: 'binary' },
+        { path: 'media/tour.mp4', fate: 'skipped', reason: 'binary' },
+        { path: 'inventory/loan-log.json', fate: 'read', reason: null, passages: 6 },
+      ],
+    });
+    mount(repo);
+    await tick();
+    const rows = [...slot.querySelectorAll('.repo-file')];
+    expect(rows).toHaveLength(4);
+    expect(slot.querySelector('.repo-files-head')?.textContent).toBe('Files identified: 4');
+    expect(rows[0]?.textContent).toContain('README.md');
+    expect(rows[0]?.textContent).toContain('Markdown');
+    expect(rows[0]?.textContent).toContain('read, 4 passages');
+    expect(rows[0]?.getAttribute('data-fate')).toBe('read');
+    expect(rows[1]?.textContent).toContain('PDF');
+    expect(rows[1]?.textContent).toContain('skipped, binary, cannot read');
+    expect(rows[1]?.getAttribute('data-fate')).toBe('skipped');
+    expect(rows[2]?.textContent).toContain('Video');
+    expect(rows[3]?.textContent).toContain('JSON');
+    // The list sits under the scan line, above the feed.
+    const body = slot.querySelector('.telemetry-body');
+    expect(body?.children[0]?.classList.contains('repo-progress')).toBe(true);
+    expect(body?.children[1]?.classList.contains('repo-files-box')).toBe(true);
+  });
+
+  it('spins while the scan works and stops when it is ready', async () => {
+    const repo = session();
+    repo.attaching = true;
+    mount(repo);
+    await tick();
+    expect(slot.querySelector('.repo-progress .spinner')).not.toBeNull();
+    repo.attaching = false;
+    repo.status = readyStatus({ state: 'indexing', passages: 20 });
+    emit(repo);
+    await tick();
+    expect(slot.querySelector('.repo-progress .spinner')).not.toBeNull();
+    repo.status = readyStatus();
+    emit(repo);
+    await tick();
+    expect(slot.querySelector('.repo-progress .spinner')).toBeNull();
   });
 
   it('says Could not read when the scan failed', async () => {

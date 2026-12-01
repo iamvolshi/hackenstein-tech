@@ -21,6 +21,16 @@ export interface RepoStatus {
   passages: number;
   truncated: boolean;
   error: { code: string; message: string; reset_at?: number } | null;
+  /** Every listed file with its fate, sorted by path. Empty on an older Sherlock. */
+  files: RepoFile[];
+}
+
+/** One file of the scan: read into the record, or skipped with the reason. */
+export interface RepoFile {
+  path: string;
+  fate: 'read' | 'skipped';
+  reason: string | null;
+  passages?: number;
 }
 
 export interface RepoCitation {
@@ -87,11 +97,20 @@ function toStatus(v: unknown): RepoStatus | null {
   const e = isObj(v.error) && typeof v.error.code === 'string'
     ? { code: v.error.code, message: typeof v.error.message === 'string' ? v.error.message : '', ...(typeof v.error.reset_at === 'number' ? { reset_at: v.error.reset_at } : {}) }
     : null;
+  const files: RepoFile[] = [];
+  if (Array.isArray(v.files)) {
+    for (const f of v.files) {
+      if (!isObj(f) || typeof f.path !== 'string' || (f.fate !== 'read' && f.fate !== 'skipped')) continue;
+      const file: RepoFile = { path: f.path, fate: f.fate, reason: typeof f.reason === 'string' ? f.reason : null };
+      if (typeof f.passages === 'number' && Number.isFinite(f.passages)) file.passages = f.passages;
+      files.push(file);
+    }
+  }
   return {
     state: v.state as RepoState, repo: v.repo, branch: typeof v.branch === 'string' ? v.branch : null,
     folder: typeof v.folder === 'string' ? v.folder : '', files_listed: num(v.files_listed),
     files_ingested: num(v.files_ingested), files_skipped: num(v.files_skipped), passages: num(v.passages),
-    truncated: v.truncated === true, error: e,
+    truncated: v.truncated === true, error: e, files,
   };
 }
 
