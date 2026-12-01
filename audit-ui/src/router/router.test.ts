@@ -181,3 +181,36 @@ describe('popstate: browser back/forward triggers view re-resolution', () => {
     expect(container.innerHTML.trim()).not.toBe('');
   });
 });
+
+// ---------------------------------------------------------------------------
+// Base-carrying hrefs (Dec 1): anchors carry the base so new-tab opens land
+// on the Pages preview; navigate must not double the base in the address.
+// ---------------------------------------------------------------------------
+describe('navigate with a base-carrying href', () => {
+  let container: HTMLDivElement;
+  let router: Router;
+
+  beforeEach(() => {
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    router = new Router(makeAdapter(), container);
+  });
+
+  afterEach(() => {
+    router.destroy();
+    document.body.removeChild(container);
+  });
+
+  it('strips the base before re-applying it (no doubled base in the URL)', async () => {
+    const { vi } = await import('vitest');
+    vi.stubEnv('BASE_URL', '/kiroween-trifecta/');
+    try {
+      router.navigate('/kiroween-trifecta/calendar');
+      expect(window.location.pathname).toBe('/kiroween-trifecta/calendar');
+      router.navigate('/calendar');
+      expect(window.location.pathname).toBe('/kiroween-trifecta/calendar');
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+});

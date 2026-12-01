@@ -1,5 +1,6 @@
 import type { View } from '../router/router.ts';
 import { createIntro } from './intro.ts';
+import { withBase } from '../util/base.ts';
 
 export class NotFoundView implements View {
   private container: HTMLElement | null = null;
@@ -12,7 +13,7 @@ export class NotFoundView implements View {
     section.innerHTML = `
         <h1>Page not found</h1>
         <p>The page you requested does not exist.</p>
-        <p><a href="/actions">Back to Action List</a></p>
+        <p><a href="${withBase('/actions')}">Back to Action List</a></p>
     `;
     container.appendChild(section);
     const intro = createIntro('notFound');

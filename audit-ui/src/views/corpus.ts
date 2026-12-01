@@ -1,4 +1,5 @@
 import type { AdapterResult, SeamAdapter } from '../adapter/seam.ts';
+import { withBase } from '../util/base.ts';
 import type { CorpusNouns, CorpusOverview } from '../adapter/sherlock-types.ts';
 import { renderKid } from '../util/kid-display.ts';
 import { MAX_NODES, pick, renderGraphSvg } from './corpus-graph.ts';
@@ -123,7 +124,7 @@ export class CorpusView {
     nav.setAttribute('aria-label', 'Corpus views');
     for (const [href, text] of [['/research', 'ERIE'], ...CORPUS_TABS.map((t) => [`/research/${t.id}`, t.label] as const)]) {
       const a = el('a', href === `/research/${this.tab}` ? 'is-current' : '', text);
-      a.setAttribute('href', href);
+      a.setAttribute('href', withBase(href));
       nav.appendChild(a);
     }
     head.appendChild(nav);

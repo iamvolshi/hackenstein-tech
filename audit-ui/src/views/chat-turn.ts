@@ -2,6 +2,7 @@ import type { ChatTurn, Register, ReplyLink } from '../adapter/seam.ts';
 import { provenanceChannel } from '../shell/provenance-channel.ts';
 import { VOICE_LABELS } from './voices.ts';
 import { renderEngineBoxes } from './engine-boxes.ts';
+import { withBase } from '../util/base.ts';
 
 /**
  * One chat turn as two bubbles: the user's message (right) and the voice's
@@ -39,7 +40,7 @@ function provenanceLink(text: string, l: ReplyLink): HTMLAnchorElement {
   a.className = 'provenance-link';
   // A real href (keyboard + middle-click work), but activating it here
   // highlights the work column instead of changing the route.
-  a.setAttribute('href', `/entry/${l.kid}/${encodeURIComponent(l.subject)}/${encodeURIComponent(l.entry_id)}`);
+  a.setAttribute('href', withBase(`/entry/${l.kid}/${encodeURIComponent(l.subject)}/${encodeURIComponent(l.entry_id)}`));
   a.dataset.kid = String(l.kid);
   a.dataset.subject = l.subject;
   a.dataset.entryId = l.entry_id;

@@ -1,4 +1,5 @@
 import type { AskResult, ChatTurn, Entry, Lesson, SeamAdapter } from '../adapter/seam.ts';
+import { withBase } from '../util/base.ts';
 import type { ChatLog } from './chat-log.ts';
 import { renderEntryGrid } from './entry-grid.ts';
 import { answerNotes, kidText } from '../util/sherlock-notes.ts';
@@ -155,7 +156,7 @@ export class ResearchView {
     nav.setAttribute('aria-label', 'Corpus views');
     for (const [href, text] of [['/research', 'ERIE'], ['/research/overview', 'Overview'], ['/research/nouns', 'Nouns'], ['/research/graph', 'Graph']] as const) {
       const a = el('a', href === '/research' ? 'is-current' : '', text);
-      a.setAttribute('href', href);
+      a.setAttribute('href', withBase(href));
       nav.appendChild(a);
     }
     head.appendChild(nav);

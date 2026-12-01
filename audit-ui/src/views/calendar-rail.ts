@@ -1,6 +1,6 @@
 import type { Entry } from '../adapter/seam.ts';
 import { MONTH_NAMES, calendarHref } from '../util/calendar.ts';
-import { stripBase } from '../util/base.ts';
+import { stripBase, withBase } from '../util/base.ts';
 import { localToUtc, utcMomentToLocal, zoneName, type TimeZone } from '../util/timezone.ts';
 import {
   type Day,
@@ -451,7 +451,7 @@ export class CalendarRail {
     reel.setAttribute('role', 'group');
     vals.forEach((v, i) => {
       const item = v.href ? el('a', 'drum-value') : el('button', 'drum-value');
-      if (v.href) item.setAttribute('href', v.href);
+      if (v.href) item.setAttribute('href', withBase(v.href));
       else (item as HTMLButtonElement).type = 'button';
       item.dataset.key = v.key;
       item.dataset.index = String(i);

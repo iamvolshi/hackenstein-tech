@@ -3,6 +3,7 @@ import { renderFolder as renderMeterCard } from '../shell/subject-folders.ts';
 import { renderKid } from '../util/kid-display.ts';
 import { answerNotes, kidWords } from '../util/sherlock-notes.ts';
 import { catalog, type CuratorFolder } from '../util/curator.ts';
+import { withBase } from '../util/base.ts';
 import { scrollToBottom } from '../shell/scroll-to-bottom.ts';
 import { loadingLine } from '../shell/spinner.ts';
 
@@ -27,7 +28,7 @@ const plural = (n: number, one: string, many: string): string => `${n} ${n === 1
 
 function entryLink(e: Entry, cls: string): HTMLAnchorElement {
   const a = el('a', cls, renderKid(e.kid));
-  a.setAttribute('href', `/entry/${e.kid}/${encodeURIComponent(e.subject)}/${encodeURIComponent(e.id)}`);
+  a.setAttribute('href', withBase(`/entry/${e.kid}/${encodeURIComponent(e.subject)}/${encodeURIComponent(e.id)}`));
   return a;
 }
 

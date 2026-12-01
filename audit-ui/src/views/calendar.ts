@@ -34,7 +34,7 @@ function el<K extends keyof HTMLElementTagNameMap>(
 
 function link(href: string, text: string, className = ''): HTMLAnchorElement {
   const a = el('a', className, text);
-  a.setAttribute('href', href);
+  a.setAttribute('href', withBase(href));
   return a;
 }
 

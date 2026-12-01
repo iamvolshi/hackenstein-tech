@@ -1,4 +1,5 @@
 import type { Entry } from '../adapter/seam.ts';
+import { withBase } from '../util/base.ts';
 import { parseMs } from '../util/interval.ts';
 import { renderKid } from '../util/kid-display.ts';
 import { clockTime, type TimeZone } from '../util/timezone.ts';
@@ -164,7 +165,7 @@ export function resizePair(widths: readonly number[], i: number, deltaCh: number
 }
 
 export const entryHref = (e: Entry): string =>
-  `/entry/${e.kid}/${encodeURIComponent(e.subject)}/${encodeURIComponent(e.id)}`;
+  withBase(`/entry/${e.kid}/${encodeURIComponent(e.subject)}/${encodeURIComponent(e.id)}`);
 
 export interface GridOptions {
   /** The table's accessible name. */

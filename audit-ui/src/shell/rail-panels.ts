@@ -4,6 +4,7 @@ import { compareKStart } from '../util/interval.ts';
 import { compareNatural } from '../util/natural.ts';
 import { groupOf, renderLesson } from './subject-folders.ts';
 import { isWorkspace } from '../util/curator.ts';
+import { withBase } from '../util/base.ts';
 import { loadingLine } from './spinner.ts';
 
 /**
@@ -21,7 +22,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, te
 
 function link(href: string, text: string): HTMLAnchorElement {
   const a = el('a', '', text);
-  a.setAttribute('href', href);
+  a.setAttribute('href', withBase(href));
   return a;
 }
 

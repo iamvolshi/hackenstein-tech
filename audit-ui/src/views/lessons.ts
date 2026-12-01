@@ -2,6 +2,7 @@ import type { AdapterResult, Lesson, Question, QuestionsResult, SeamAdapter } fr
 import { renderKid } from '../util/kid-display.ts';
 import type { ChatLog } from './chat-log.ts';
 import { loadingLine } from '../shell/spinner.ts';
+import { withBase } from '../util/base.ts';
 
 /**
  * The ELLE page (Lessons): what she is working on.
@@ -116,7 +117,7 @@ export function renderQuestion(q: Question): HTMLElement {
   if (q.state) meta.appendChild(el('span', 'elle-question-state', q.state));
   if (q.kid !== null) {
     const a = el('a', 'kid', renderKid(q.kid));
-    a.setAttribute('href', `/entry/${q.kid}/${encodeURIComponent(q.subject)}/${encodeURIComponent(q.event_id)}`);
+    a.setAttribute('href', withBase(`/entry/${q.kid}/${encodeURIComponent(q.subject)}/${encodeURIComponent(q.event_id)}`));
     meta.append(el('span', 'elle-question-key', 'KID'), a);
   }
   if (q.versions > 1) meta.appendChild(el('span', 'elle-question-versions', `worked ${q.versions - 1} ${q.versions === 2 ? 'time' : 'times'}`));

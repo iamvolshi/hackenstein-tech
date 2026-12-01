@@ -10,6 +10,7 @@ import { engineFocusChannel, type EngineFocus } from './engine-focus-channel.ts'
 import { BOX_LABEL } from '../views/engine-boxes.ts';
 import type { ShellLayout } from './layout.ts';
 import { spinnerEl } from './spinner.ts';
+import { withBase } from '../util/base.ts';
 
 function el(tag: string, className: string, text?: string): HTMLElement {
   const e = document.createElement(tag);
@@ -48,7 +49,7 @@ function renderItem(item: FeedItem): HTMLElement {
       a.className = 'katie-link';
       a.setAttribute(
         'href',
-        `/entry/${entry.kid}/${encodeURIComponent(entry.subject)}/${encodeURIComponent(entry.entry_id)}`,
+        withBase(`/entry/${entry.kid}/${encodeURIComponent(entry.subject)}/${encodeURIComponent(entry.entry_id)}`),
       );
       a.textContent = entry.subject;
       row.append(a, el('span', 'katie-evidence', entry.evidence ?? 'entry not visible'));

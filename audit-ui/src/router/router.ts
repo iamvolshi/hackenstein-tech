@@ -167,8 +167,11 @@ export class Router {
   }
 
   navigate(path: string): void {
-    window.history.pushState({}, '', withBase(path));
-    this.resolve(path);
+    // Anchors carry the base (so new-tab opens land on the preview);
+    // strip before re-applying, or the address doubles the base.
+    const app = stripBase(path);
+    window.history.pushState({}, '', withBase(app));
+    this.resolve(app);
   }
 
   /** The one chat transcript; the parent wires the right column to it. */

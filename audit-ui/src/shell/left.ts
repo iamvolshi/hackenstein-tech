@@ -1,6 +1,7 @@
 import type { SeamAdapter, Entry } from '../adapter/seam.ts';
 import type { Panel } from './panel.ts';
 import { compareKStart } from '../util/interval.ts';
+import { withBase } from '../util/base.ts';
 import { compareNatural } from '../util/natural.ts';
 import { groupOf } from './subject-folders.ts';
 import { catalog, type CuratorFolder } from '../util/curator.ts';
@@ -20,7 +21,7 @@ function el<K extends keyof HTMLElementTagNameMap>(
 
 function link(href: string, text: string): HTMLAnchorElement {
   const a = el('a', '', text);
-  a.setAttribute('href', href);
+  a.setAttribute('href', withBase(href));
   return a;
 }
 
