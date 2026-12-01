@@ -86,10 +86,22 @@ export function renderVoicePicker(
 }
 
 /**
+ * The model id as a tile shows it: the connector's own id with the
+ * provider prefix dropped ("meta-llama/llama-3.3-70b-instruct" reads
+ * "llama-3.3-70b-instruct"). No name is invented here.
+ */
+export function shortModelId(id: string): string {
+  const slash = id.lastIndexOf('/');
+  return slash >= 0 ? id.slice(slash + 1) : id;
+}
+
+/**
  * The big picker: "Choose your Frankenstein" over three big tiles in the
  * middle of the chat page, one per voice (Book 1818, Movie 1931, Young
  * 1974), each with its picture and wearing its own voice's accent when
- * picked. Same radio-group behaviour as the small icons. A pick grows
+ * picked. Each tile also names its model, from the connector's live
+ * /models status, so choosing a persona shows the model behind it.
+ * Same radio-group behaviour as the small icons. A pick grows
  * the chosen tile and flies it down into the chat box while the other
  * two fade; the voice is set when the flight lands, and the picker
  * leaves. The chat shows it while the transcript is empty and no voice
@@ -100,6 +112,7 @@ export function renderBigVoicePicker(
   voices: readonly Register[],
   selected: Register | null,
   onChoose: (v: Register) => void,
+  models: Partial<Record<Register, string>> = {},
 ): HTMLDivElement {
   const wrap = document.createElement('div');
   wrap.className = 'frankenstein-picker';
@@ -169,6 +182,15 @@ export function renderBigVoicePicker(
     y.className = 'frankenstein-year';
     y.textContent = year;
     b.append(t, y);
+    // The model behind this persona, from the connector's live status.
+    // A voice with no route shows no model line rather than a guess.
+    const model = models[v];
+    if (model !== undefined && model !== '') {
+      const m = document.createElement('span');
+      m.className = 'frankenstein-model';
+      m.textContent = shortModelId(model);
+      b.appendChild(m);
+    }
     b.addEventListener('click', () => pick(v, b));
     b.addEventListener('keydown', (e) => {
       if (e.altKey || e.ctrlKey || e.metaKey) return;

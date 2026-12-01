@@ -316,12 +316,29 @@
   color: var(--faint);
 }
 
+/* The model behind the persona, from the connector's live status. Small
+   and faint, like the year; long ids wrap inside the tile. */
+.frankenstein-model {
+  font-family: var(--mono);
+  font-size: var(--t-label-sm-size);
+  line-height: var(--t-label-sm-lh);
+  font-weight: var(--t-label-sm-wt);
+  letter-spacing: var(--t-label-sm-ls);
+  color: var(--faint);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
 .frankenstein-tile:hover {
   border-color: var(--text);
   color: var(--text);
 }
 
 .frankenstein-tile:hover .frankenstein-year {
+  color: var(--muted);
+}
+
+.frankenstein-tile:hover .frankenstein-model {
   color: var(--muted);
 }
 
@@ -332,6 +349,10 @@
 }
 
 .frankenstein-tile[aria-checked='true'] .frankenstein-year {
+  color: var(--voice-accent);
+}
+
+.frankenstein-tile[aria-checked='true'] .frankenstein-model {
   color: var(--voice-accent);
 }
 

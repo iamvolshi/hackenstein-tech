@@ -39,8 +39,9 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, te
 
 /**
  * The chat: a centered chat-app column. Messages as bubbles; the voice
- * picker and the composer pinned at the bottom; the picked voice's model
- * rides under the icons. Before the first send the column
+ * picker and the composer pinned at the bottom; each big tile names its
+ * model, and only a problem with the picked voice's model rides under
+ * the icons, in words. Before the first send the column
  * holds the picker and the composer and nothing else. The picked voice sets
  * the accent (data-voice on the view): picked icon, model name, replies.
  */
@@ -240,7 +241,17 @@ export class ChatView implements View {
     // once the voices are known and no voice is picked; a pick flies the
     // chosen tile into the chat box and the picker leaves.
     if (nodes.length === 0 && !this.compact && this.voices.length > 0 && this.log.voice() === null) {
-      box.replaceChildren(renderBigVoicePicker(this.voices, this.log.voice(), (v) => this.chooseVoice(v)));
+      // Each big tile names its model, from the live /models status, so
+      // choosing a persona shows the model behind it. A voice with no
+      // route gets no model line rather than a guess.
+      const models: Partial<Record<Register, string>> = {};
+      if (this.status.state === 'ok') {
+        for (const v of this.voices) {
+          const route = this.status.data.registers[v];
+          if (route && 'provider' in route) models[v] = route.model;
+        }
+      }
+      box.replaceChildren(renderBigVoicePicker(this.voices, this.log.voice(), (v) => this.chooseVoice(v), models));
       return;
     }
     box.replaceChildren(...nodes);

@@ -98,7 +98,7 @@ describe('before the first pick: the picker and the composer, nothing else', () 
       .filter((e) => e.children.length === 0 && !e.closest('.sr-only'))
       .map((e) => e.textContent)
       .filter((t) => t !== '');
-    expect(visible).toEqual(['Choose your Frankenstein', 'BOOK', '1818', 'MOVIE', '1931', 'YOUNG', '1974', 'Sound on', 'Send']);
+    expect(visible).toEqual(['Choose your Frankenstein', 'BOOK', '1818', 'stub-model-book', 'MOVIE', '1931', 'stub-model-movie', 'YOUNG', '1974', 'stub-model-young-frankenstein', 'Sound on', 'Send']);
     for (const gone of ['.mask-cards', '.mask-card', '.view-intro', '.empty-state', '.persona-picker', '.chat-controls']) {
       expect(container.querySelector(gone)).toBeNull();
     }
@@ -172,7 +172,7 @@ describe('before the first pick: the picker and the composer, nothing else', () 
     expect(picker.querySelector('.frankenstein-heading')?.textContent).toBe('Choose your Frankenstein');
     const tiles = Array.from(picker.querySelectorAll<HTMLButtonElement>('.frankenstein-tile'));
     expect(tiles.map((t) => t.dataset.voice)).toEqual(['book', 'movie', 'young-frankenstein']);
-    expect(tiles.map((t) => t.textContent)).toEqual(['BOOK1818', 'MOVIE1931', 'YOUNG1974']);
+    expect(tiles.map((t) => t.textContent)).toEqual(['BOOK1818stub-model-book', 'MOVIE1931stub-model-movie', 'YOUNG1974stub-model-young-frankenstein']);
     expect(tiles.map((t) => t.querySelector('img')?.getAttribute('src'))).toEqual([
       '/frankenstein-book.png',
       '/frankenstein-movie.png',
@@ -182,6 +182,22 @@ describe('before the first pick: the picker and the composer, nothing else', () 
     expect(picker.querySelector('.frankenstein-tiles')?.getAttribute('aria-labelledby')).toBe('frankenstein-heading');
     expect(tiles.every((t) => t.getAttribute('role') === 'radio' && t.getAttribute('aria-checked') === 'false')).toBe(true);
     expect(tiles.map((t) => t.tabIndex)).toEqual([0, -1, -1]);
+  });
+
+  it('each big tile names its model, short id without the provider prefix; a voice with no route shows no model line', async () => {
+    const { adapter } = fake(async () => ({ ok: true, data: turn1() }));
+    const models = createModelsStub({
+      book: { provider: 'mercury', model: 'mercury-3' },
+      movie: { provider: 'openrouter', model: 'meta-llama/llama-3.3-70b-instruct' },
+      'young-frankenstein': { error: 'The connector reports no route for Young.' },
+    });
+    await open(adapter, new ChatLog(), models);
+    const tiles = Array.from(container.querySelectorAll<HTMLButtonElement>('.frankenstein-tile'));
+    expect(tiles.map((t) => t.querySelector('.frankenstein-model')?.textContent ?? null)).toEqual([
+      'mercury-3',
+      'llama-3.3-70b-instruct',
+      null,
+    ]);
   });
 
   it('tapping a big tile flies it into the chat box; the other two fade and the picker leaves', async () => {
