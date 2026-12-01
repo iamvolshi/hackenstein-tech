@@ -58,14 +58,14 @@
   font-weight: 700;
   line-height: 1.2;
   color: var(--text);
-  text-align: left;
+  text-align: center;
 }
 
 .splash-opening {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  text-align: left;
+  text-align: center;
 }
 
 .splash-opening p {
@@ -89,7 +89,7 @@
   font-size: 1.125rem;
   line-height: 1.6;
   color: var(--text);
-  text-align: left;
+  text-align: center;
 }
 
 .splash-enter {
