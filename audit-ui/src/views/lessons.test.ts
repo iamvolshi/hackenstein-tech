@@ -84,6 +84,16 @@ describe('the ELLE page', () => {
     expect(details('.elle-file.is-unfiled')).toEqual(['Darren writes at night']);
   });
 
+  it('case files carry the catalog line; the full record lives in answered', async () => {
+    await mount(lessonsStub([LOOSE, MUSIC_1, ORDER, MUSIC_2]));
+    const filed = container.querySelector('.elle-files .elle-lesson')!;
+    expect([...filed.querySelectorAll('.elle-field dt')].map((n) => n.textContent)).toEqual(['detail', 'status', 'event_id']);
+    const answered = container.querySelector('.elle-answered .elle-lesson')!;
+    expect([...answered.querySelectorAll('.elle-field dt')].map((n) => n.textContent)).toEqual(
+      ['detail', 'rule', 'subject', 'status', 'event_type', 'event_id'],
+    );
+  });
+
   it('grey box: the candidates, grey; answered: the promoted ones', async () => {
     await mount(lessonsStub([LOOSE, MUSIC_1, ORDER, MUSIC_2]));
     expect(q('.elle-grey .elle-label').textContent).toBe('grey box · 2 open questions');
@@ -92,10 +102,10 @@ describe('the ELLE page', () => {
     expect(q('.elle-answered .elle-label').textContent).toBe('answered · 2 lessons learned');
     expect(details('.elle-answered')).toEqual(['Darren writes at night', 'Darren loves prog rock']);
     expect([...container.querySelectorAll('.elle-answered .elle-lesson')].every((d) => d.classList.contains('is-promoted'))).toBe(true);
-    // Every field verbatim, null as null.
+    // Every field in words; an absent rule or subject reads none, never null.
     const first = container.querySelector('.elle-grey .elle-lesson')!;
     const f = Object.fromEntries([...first.querySelectorAll('.elle-field')].map((r) => [r.querySelector('dt')!.textContent, r.querySelector('dd')!.textContent]));
-    expect(f).toEqual({ detail: 'Order 1042 ships late', rule: 'null', subject: 'order-1042', status: 'candidate', event_type: 'derived', event_id: 'ev-3' });
+    expect(f).toEqual({ detail: 'Order 1042 ships late', rule: 'none', subject: 'order-1042', status: 'candidate', event_type: 'derived', event_id: 'ev-3' });
   });
 
   it('the live record as it is today: every lesson promoted, no subject', async () => {
@@ -109,7 +119,7 @@ describe('the ELLE page', () => {
     expect(q('.elle-files .elle-box-body').textContent).toBe('No lessons yet.');
     expect(q('.elle-grey .elle-box-body').textContent).toBe('Nothing is held.');
     expect(q('.elle-answered .elle-box-body').textContent).toBe('No lesson is learned yet.');
-    expect(q('.elle-turns .elle-box-body').textContent).toBe('No chat turns yet.');
+    expect(q('.elle-turns .elle-box-body').textContent).toBe('No chat turns this session yet. Earlier turns are in the record.');
   });
 
   it('a failed read says so in the lesson boxes', async () => {

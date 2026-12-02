@@ -46,18 +46,30 @@ function box(cls: string): { section: HTMLElement; label: HTMLElement; body: HTM
   return { section, label, body };
 }
 
-/** A lesson as the seam sent it: every field, verbatim. Candidates read grey. */
-export function renderLesson(l: Lesson, note?: string): HTMLElement {
+/**
+ * A lesson as the seam sent it. Candidates read grey. The full render
+ * carries every field; an absent rule or subject reads "none", in words,
+ * never the machine's null. The compact render (case files) carries the
+ * detail, the status, and the event id: the catalog line. The full
+ * record lives in the grey box and the answered box below it.
+ */
+export function renderLesson(l: Lesson, note?: string, compact = false): HTMLElement {
   const dl = el('dl', `elle-lesson ${l.status === 'promoted' ? 'is-promoted' : 'is-grey'}`);
   dl.dataset.eventId = l.event_id;
-  const rows: Array<[string, string]> = [
-    ['detail', l.detail],
-    ['rule', l.rule ?? 'null'],
-    ['subject', l.subject ?? 'null'],
-    ['status', l.status],
-    ['event_type', l.event_type],
-    ['event_id', l.event_id],
-  ];
+  const rows: Array<[string, string]> = compact
+    ? [
+        ['detail', l.detail],
+        ['status', l.status],
+        ['event_id', l.event_id],
+      ]
+    : [
+        ['detail', l.detail],
+        ['rule', l.rule ?? 'none'],
+        ['subject', l.subject ?? 'none'],
+        ['status', l.status],
+        ['event_type', l.event_type],
+        ['event_id', l.event_id],
+      ];
   for (const [k, v] of rows) {
     const row = el('div', 'elle-field');
     row.append(el('dt', '', k), el('dd', `elle-${k}`, v));
@@ -262,7 +274,7 @@ export class LessonsView {
             const folder = el('section', `elle-file${subject === null ? ' is-unfiled' : ''}`);
             folder.dataset.subject = subject ?? '';
             folder.appendChild(el('p', 'elle-file-head', `${subject ?? 'unfiled'} · ${lessons.length}`));
-            for (const l of lessons) folder.appendChild(renderLesson(l));
+            for (const l of lessons) folder.appendChild(renderLesson(l, undefined, true));
             return folder;
           })),
     );
@@ -310,7 +322,7 @@ export class LessonsView {
   private renderTurns(turns: ReturnType<typeof box>, log: ReturnType<ChatLog['turns']>): void {
     turns.label.textContent = `per turn · ${plural(log.length, 'turn', 'turns')}`;
     if (log.length === 0) {
-      turns.body.replaceChildren(el('p', 'empty-state empty-line', 'No chat turns yet.'));
+      turns.body.replaceChildren(el('p', 'empty-state empty-line', 'No chat turns this session yet. Earlier turns are in the record.'));
       return;
     }
     turns.body.replaceChildren(
