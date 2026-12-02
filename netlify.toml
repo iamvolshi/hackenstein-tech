@@ -1,6 +1,8 @@
-# Build-time environment for the Hackenstein demo.
-# VITE_SHERLOCK_URL is baked into the app at build time; without it the
-# app shows "no Sherlock address was set at build time (VITE_SHERLOCK_URL)".
-# Sherlock already allows this origin (CORS), so the URL is the only missing piece.
+# Build-time environment for the Hackenstein demo. All three service
+# URLs are baked into the app at build time; without one, that surface
+# reports no address was set. Kept in the repo so the build never
+# depends on dashboard state.
 [build.environment]
+  VITE_CONNECTOR_URL = "https://hackenstein-connector.onrender.com"
   VITE_SHERLOCK_URL = "https://sherlock-search-nwx7.onrender.com"
+  VITE_WATSON_URL = "https://watson-bridge-nfkl.onrender.com"
