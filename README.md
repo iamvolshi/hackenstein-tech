@@ -27,7 +27,7 @@ npm test        # 727 tests
 npm run build   # tsc + vite build
 ```
 
-The live app reads three services: the connector (chat + record), Sherlock (repo search), and Watson (transcription). Build with their URLs as `VITE_CONNECTOR_URL`, `VITE_SHERLOCK_URL`, `VITE_WATSON_URL`. The connector and Sherlock services live in their own repos (iamvolshi/bots, iamvolshi/NewSherlock).
+The live app reads three services: the connector (chat + record), Sherlock (repo search), and Watson (transcription). Build with their URLs as `VITE_CONNECTOR_URL`, `VITE_SHERLOCK_URL`, `VITE_WATSON_URL`. The connector and Sherlock services live in their own repos ([iamvolshi/bots](https://github.com/iamvolshi/bots), [iamvolshi/NewSherlock](https://github.com/iamvolshi/NewSherlock)).
 
 ## How Kiro was used
 
