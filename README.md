@@ -23,7 +23,7 @@ ERIE (retrieval with provenance), KATIE (the append-only record; every thing bor
 ```sh
 cd audit-ui
 npm install
-npm test        # 727 tests
+npm test        # 728 tests
 npm run build   # tsc + vite build
 ```
 
@@ -31,7 +31,7 @@ The live app reads three services: the connector (chat + record), Sherlock (repo
 
 ## How Kiro was used
 
-Spec-first: 21 specs under `.kiro/specs/`, executed in order with review gates. Hooks run test + typecheck on every save and enforce no file over 500 lines. Steering files carry the house rules (the KID doctrine, display-only honesty). Kiro Crew built; a verifier pass re-ran every suite and repaired defects directly. Property-based tests (fast-check) caught real bugs during the build. Suites: 727 app tests, 436 connector tests, 780 Sherlock tests.
+Spec-first: 21 specs under `.kiro/specs/`, executed in order with review gates. Hooks run test + typecheck on every save and enforce no file over 500 lines. Steering files carry the house rules (the KID doctrine, display-only honesty). Kiro Crew built; a verifier pass re-ran every suite and repaired defects directly. Property-based tests (fast-check) caught real bugs during the build. Suites: 728 app tests, 436 connector tests, 780 Sherlock tests.
 
 ## Disclosure, what predates this project
 
