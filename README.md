@@ -18,6 +18,8 @@ Built for [Kiroween 2026](https://kiroween.devpost.com/) with Kiro, in the Frank
 
 ERIE (retrieval with provenance), KATIE (the append-only record; every thing born with a KID), ELLE (lessons from corrections), ARCHE (the voices), SHERLOCK (repo search with a calibrated confidence gate), PEEP and RATR (inspection), CURATOR (folders for people and subjects), WATSON (transcription), ROSIE (local drive), TEMPE (the clock).
 
+ROSIE is how Hackenstein reaches your own computer. A web page cannot touch your hard drive, so local access is installed, not assumed: install the Rosie extension and she bridges Hackenstein to your own drive, with your say-so. The hosted demo runs without her. Attach a GitHub repo there, or install Rosie and work from your own folders.
+
 ## Run it
 
 ```sh
